@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture 1.3: Model Architectures for Medical Imaging - CAILP Module 3</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; color: #333; background: linear-gradient(135deg, #5BC5F2 0%, #4A90E2 100%); padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #003D82 0%, #004B8D 100%); color: white; padding: 40px; }
+        .header h1 { font-size: 2.2em; margin-bottom: 10px; }
+        .header .meta { font-size: 1.1em; opacity: 0.9; margin-top: 15px; }
+        .content { padding: 40px; }
+        .objectives { background: #E8F6FC; padding: 25px; border-radius: 10px; border-left: 5px solid #5BC5F2; margin-bottom: 30px; }
+        .objectives h2 { color: #003D82; margin-bottom: 15px; }
+        .objectives ul { list-style: none; padding-left: 0; }
+        .objectives li { padding: 8px 0 8px 25px; position: relative; }
+        .objectives li:before { content: "→"; position: absolute; left: 0; color: #5BC5F2; font-weight: bold; }
+        .section { margin: 40px 0; }
+        .section h2 { color: #003D82; font-size: 1.8em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid #5BC5F2; }
+        .section h3 { color: #004B8D; font-size: 1.4em; margin-top: 25px; margin-bottom: 15px; }
+        .section h4 { color: #003D82; font-size: 1.2em; margin-top: 20px; margin-bottom: 10px; }
+        .info-box { background: #E8F6FC; border-left: 4px solid #5BC5F2; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .example-box { background: #F0F8F0; border-left: 4px solid #4CAF50; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .highlight-box { background: #FFF9E6; border-left: 4px solid #FFC107; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        table th { background: #003D82; color: white; padding: 15px; text-align: left; }
+        table td { padding: 12px 15px; border-bottom: 1px solid #ddd; }
+        table tr:hover { background: #F5F5F5; }
+        ul, ol { margin-left: 25px; margin-bottom: 15px; }
+        li { margin-bottom: 8px; }
+        .footer { background: #003D82; color: white; text-align: center; padding: 20px; }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 2px solid #E0E0E0; }
+        .btn { padding: 12px 25px; background: #5BC5F2; color: white; text-decoration: none; border-radius: 5px; font-weight: 600; transition: background 0.3s; }
+        .btn:hover { background: #4A90E2; }
+        .architecture-box { background: #F8F9FA; border: 2px solid #5BC5F2; padding: 20px; margin: 20px 0; border-radius: 10px; font-family: monospace; }
+        .quote-box { background: linear-gradient(135deg, #F8F9FA 0%, #E8F6FC 100%); border-left: 5px solid #5BC5F2; padding: 25px; margin: 30px 0; border-radius: 10px; font-style: italic; position: relative; }
+        .quote-box:before { content: """; font-size: 4em; color: #5BC5F2; opacity: 0.3; position: absolute; top: -10px; left: 15px; font-family: Georgia, serif; }
+        .quote-text { font-size: 1.2em; color: #003D82; margin-bottom: 15px; line-height: 1.6; }
+        .quote-author { font-style: normal; font-weight: 600; color: #004B8D; text-align: right; }
+        .resources-section { background: #F8F9FA; padding: 30px; border-radius: 10px; margin: 40px 0; }
+        .resource-category { margin: 25px 0; }
+        .resource-category h4 { color: #003D82; margin-bottom: 15px; font-size: 1.1em; }
+        .resource-link { display: block; padding: 12px 15px; background: white; margin: 8px 0; border-radius: 5px; border-left: 3px solid #5BC5F2; text-decoration: none; color: #004B8D; transition: all 0.3s; }
+        .resource-link:hover { background: #E8F6FC; border-left-width: 5px; transform: translateX(5px); }
+        .resource-link strong { color: #003D82; display: block; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Lecture 1.3: Model Architectures for Medical Imaging</h1>
+            <div class="meta"><strong>Module 3, Week 1</strong> | Duration: 50 minutes | CAILP</div>
+        </div>
+
+        <div class="content">
+            <div class="objectives">
+                <h2>Learning Objectives</h2>
+                <ul>
+                    <li>Understand fundamental deep learning architectures for medical image analysis</li>
+                    <li>Compare and contrast CNN architectures (ResNet, DenseNet, EfficientNet)</li>
+                    <li>Master segmentation architectures (U-Net, V-Net, nnU-Net)</li>
+                    <li>Learn specialized architectures for video analysis (3D CNNs, RNNs)</li>
+                    <li>Select appropriate architectures for cardiovascular imaging tasks</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>1. Introduction: Why Architecture Matters</h2>
+                <p>Model architecture is the blueprint of your AI system—defining how information flows, how features are extracted, and ultimately how predictions are made. In cardiovascular imaging, choosing the right architecture can mean the difference between a model that achieves 70% accuracy and one that achieves 95%.</p>
+
+                <div class="info-box">
+                    <strong>Key Insight:</strong> There's no one-size-fits-all architecture. The best choice depends on:
+                    <ul>
+                        <li>Input data type (2D images, 3D volumes, video sequences)</li>
+                        <li>Task (classification, segmentation, regression)</li>
+                        <li>Available data size</li>
+                        <li>Computational constraints</li>
+                        <li>Interpretability requirements</li>
+                    </ul>
+                </div>
+
+                <h3>Evolution of Medical Imaging AI</h3>
+                <table>
+                    <tr>
+                        <th>Era</th>
+                        <th>Approach</th>
+                        <th>Example</th>
+                        <th>Performance</th>
+                    </tr>
+                    <tr>
+                        <td>Pre-2012</td>
+                        <td>Hand-crafted features</td>
+                        <td>Haar features, SIFT, texture analysis</td>
+                        <td>Limited, domain-specific</td>
+                    </tr>
+                    <tr>
+                        <td>2012-2015</td>
+                        <td>Basic CNNs</td>
+                        <td>AlexNet, VGGNet</td>
+                        <td>Good, but shallow</td>
+                    </tr>
+                    <tr>
+                        <td>2015-2018</td>
+                        <td>Deep residual networks</td>
+                        <td>ResNet, Inception</td>
+                        <td>Excellent, deeper models</td>
+                    </tr>
+                    <tr>
+                        <td>2018-Present</td>
+                        <td>Efficient & specialized</td>
+                        <td>EfficientNet, Transformers, nnU-Net</td>
+                        <td>State-of-the-art, domain-adapted</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="section">
+                <h2>2. Convolutional Neural Networks (CNNs): The Foundation</h2>
+
+                <h3>2.1 CNN Basics for Medical Imaging</h3>
+                <p>CNNs are the workhorse of medical image analysis. They automatically learn hierarchical features from raw pixels.</p>
+
+                <h4>Key Components:</h4>
+                <ul>
+                    <li><strong>Convolutional Layers:</strong> Extract spatial features (edges, textures, shapes)</li>
+                    <li><strong>Pooling Layers:</strong> Reduce spatial dimensions, provide translation invariance</li>
+                    <li><strong>Activation Functions:</strong> Introduce non-linearity (ReLU, Leaky ReLU)</li>
+                    <li><strong>Fully Connected Layers:</strong> Make final predictions</li>
+                </ul>
+
+                <div class="architecture-box">
+                    <strong>Simple CNN Architecture for ECG Classification:</strong><br><br>
+                    Input: 12-lead ECG (12 × 5000 samples)<br>
+                    ↓<br>
+                    Conv1D (64 filters, kernel=7) + ReLU<br>
+                    ↓<br>
+                    MaxPool (size=3)<br>
+                    ↓<br>
+                    Conv1D (128 filters, kernel=5) + ReLU<br>
+                    ↓<br>
+                    MaxPool (size=3)<br>
+                    ↓<br>
+                    Conv1D (256 filters, kernel=3) + ReLU<br>
+                    ↓<br>
+                    Global Average Pooling<br>
+                    ↓<br>
+                    Fully Connected (5 classes) + Softmax<br>
+                    ↓<br>
+                    Output: Rhythm classification
+                </div>
+
+                <h3>2.2 ResNet (Residual Networks)</h3>
+                <p>ResNet revolutionized deep learning by introducing skip connections that allow training very deep networks (50-200+ layers).</p>
+
+                <h4>Key Innovation: Residual Blocks</h4>
+                <div class="info-box">
+                    <strong>Residual Block Concept:</strong><br>
+                    Instead of learning H(x), learn F(x) = H(x) - x<br>
+                    Output = F(x) + x (adding input via skip connection)<br><br>
+                    This solves the vanishing gradient problem and enables much deeper networks.
+                </div>
+
+                <h4>ResNet Variants for Medical Imaging:</h4>
+                <ul>
+                    <li><strong>ResNet-18/34:</strong> Shallower, faster, good for smaller datasets</li>
+                    <li><strong>ResNet-50/101:</strong> Deeper, higher capacity, standard choice</li>
+                    <li><strong>ResNet-152/200:</strong> Very deep, requires large datasets</li>
+                </ul>
+
+                <div class="example-box">
+                    <strong>Cardiovascular Application:</strong><br>
+                    Echocardiography view classification using ResNet-50:
+                    <ul>
+                        <li>Input: 224×224 grayscale echo frames</li>
+                        <li>Architecture: ResNet-50 pretrained on ImageNet, fine-tuned</li>
+                        <li>Output: 28 standard echo views</li>
+                        <li>Performance: 96.8% accuracy on test set</li>
+                        <li>Training time: 4 hours on single GPU with 10,000 images</li>
+                    </ul>
+                </div>
+
+                <h3>2.3 DenseNet (Densely Connected Networks)</h3>
+                <p>DenseNet connects each layer to every subsequent layer, creating dense connections that improve gradient flow and feature reuse.</p>
+
+                <h4>Advantages for Medical Imaging:</h4>
+                <ul>
+                    <li>Better feature propagation (especially important for subtle findings)</li>
+                    <li>Fewer parameters than ResNet of similar depth</li>
+                    <li>Works well with smaller datasets</li>
+                    <li>Strong performance on fine-grained classification</li>
+                </ul>
+
+                <h3>2.4 EfficientNet</h3>
+                <p>EfficientNet optimally scales depth, width, and resolution using compound scaling, achieving state-of-the-art accuracy with fewer parameters.</p>
+
+                <div class="info-box">
+                    <strong>Why EfficientNet Matters for Healthcare:</strong><br>
+                    Medical AI often needs to run on resource-constrained devices (mobile echo machines, bedside monitors). EfficientNet provides excellent accuracy with 5-10× fewer parameters than ResNet, enabling deployment in clinical settings.
+                </div>
+
+                <h3>2.5 Vision Transformers (ViT)</h3>
+                <p>Recent breakthrough adapting transformer architectures (from NLP) to images.</p>
+
+                <h4>Key Characteristics:</h4>
+                <ul>
+                    <li>Treats image as sequence of patches</li>
+                    <li>Uses self-attention instead of convolutions</li>
+                    <li>Captures global relationships</li>
+                    <li>Requires very large datasets or strong pretraining</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <strong>Current Status in Medical Imaging:</strong> Transformers show promise but typically require 100,000+ images to train from scratch. Hybrid models (combining CNNs and transformers) are emerging as practical alternatives for medical imaging.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>3. Segmentation Architectures</h2>
+
+                <h3>3.1 U-Net: The Gold Standard</h3>
+                <p>U-Net is the most widely used architecture for medical image segmentation, originally developed for biomedical imaging in 2015.</p>
+
+                <h4>Architecture Overview:</h4>
+                <div class="architecture-box">
+                    <strong>U-Net Structure:</strong><br><br>
+                    Encoder (Contracting Path):<br>
+                    Input Image<br>
+                    ↓ Conv + ReLU + Conv + ReLU<br>
+                    ↓ MaxPool<br>
+                    ↓ Conv + ReLU + Conv + ReLU<br>
+                    ↓ MaxPool<br>
+                    ↓ Conv + ReLU + Conv + ReLU (Bottleneck)<br>
+                    <br>
+                    Decoder (Expanding Path):<br>
+                    ↑ Upconv + Skip Connection + Conv + ReLU<br>
+                    ↑ Upconv + Skip Connection + Conv + ReLU<br>
+                    ↑ Conv 1×1<br>
+                    Output Segmentation Mask
+                </div>
+
+                <h4>Why U-Net Works for Medical Imaging:</h4>
+                <ul>
+                    <li><strong>Skip connections:</strong> Preserve fine spatial details</li>
+                    <li><strong>Symmetric encoder-decoder:</strong> Balance feature extraction and localization</li>
+                    <li><strong>Works with small datasets:</strong> Can train with 30-100 annotated images</li>
+                    <li><strong>Flexible:</strong> Easily adapted to 2D or 3D data</li>
+                </ul>
+
+                <div class="example-box">
+                    <strong>Cardiac MRI Segmentation:</strong><br>
+                    Task: Segment left ventricle, right ventricle, and myocardium
+                    <ul>
+                        <li>Input: 256×256 short-axis cardiac MRI slices</li>
+                        <li>Architecture: 2D U-Net with 5 levels</li>
+                        <li>Training: 100 patients, ~10 slices each = 1,000 images</li>
+                        <li>Augmentation: Rotation, scaling, elastic deformation</li>
+                        <li>Performance: Dice coefficient 0.91 (LV), 0.88 (RV), 0.86 (Myo)</li>
+                    </ul>
+                </div>
+
+                <h3>3.2 U-Net Variants</h3>
+
+                <h4>Attention U-Net</h4>
+                <ul>
+                    <li>Adds attention gates to focus on relevant regions</li>
+                    <li>Improves performance on small structures (valves, vessels)</li>
+                    <li>Reduces false positives</li>
+                </ul>
+
+                <h4>U-Net++</h4>
+                <ul>
+                    <li>Nested skip pathways for better feature propagation</li>
+                    <li>Deep supervision for improved gradient flow</li>
+                    <li>Better performance on complex segmentation tasks</li>
+                </ul>
+
+                <h4>nnU-Net (no-new-Net)</h4>
+                <p>Self-configuring U-Net that automatically adapts to new datasets.</p>
+                <div class="highlight-box">
+                    <strong>Why nnU-Net is Revolutionary:</strong> It won 23 out of 23 medical image segmentation challenges by automatically configuring hyperparameters. No manual tuning needed—just provide data and let it optimize itself. This makes it ideal for clinical researchers without deep ML expertise.
+                </div>
+
+                <h3>3.3 3D Segmentation Architectures</h3>
+                <p>Volumetric data (CT, MRI) often benefits from true 3D processing.</p>
+
+                <h4>V-Net</h4>
+                <ul>
+                    <li>3D extension of U-Net</li>
+                    <li>Residual connections in 3D</li>
+                    <li>Dice loss for better handling of class imbalance</li>
+                    <li>Widely used for cardiac CT and MRI volumes</li>
+                </ul>
+
+                <h4>Computational Challenges:</h4>
+                <div class="info-box">
+                    <strong>Memory Constraints:</strong><br>
+                    3D networks are memory-intensive:
+                    <ul>
+                        <li>2D U-Net: 256×256 input ≈ 30 MB GPU memory</li>
+                        <li>3D U-Net: 128×128×128 input ≈ 8 GB GPU memory</li>
+                    </ul>
+                    Solutions: Patch-based processing, smaller batch sizes, mixed-precision training
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>4. Architectures for Video and Temporal Data</h2>
+
+                <h3>4.1 Echocardiography: The Video Challenge</h3>
+                <p>Echo generates video sequences where temporal information is critical for accurate diagnosis.</p>
+
+                <h4>Approaches:</h4>
+
+                <h4>1. Frame-by-Frame Processing (2D CNN)</h4>
+                <ul>
+                    <li>Process each frame independently</li>
+                    <li>Average predictions across frames</li>
+                    <li>Simple but ignores motion information</li>
+                </ul>
+
+                <h4>2. 3D Convolutional Networks</h4>
+                <ul>
+                    <li>Treat video as (T × H × W) volume</li>
+                    <li>3D convolutions capture spatial + temporal patterns</li>
+                    <li>Better at detecting wall motion abnormalities</li>
+                </ul>
+
+                <div class="architecture-box">
+                    <strong>3D CNN for Echo Analysis:</strong><br><br>
+                    Input: 32 frames × 224 × 224<br>
+                    ↓<br>
+                    3D Conv (64 filters, 3×3×3) + ReLU<br>
+                    ↓<br>
+                    3D MaxPool (2×2×2)<br>
+                    ↓<br>
+                    3D Conv (128 filters, 3×3×3) + ReLU<br>
+                    ↓<br>
+                    3D MaxPool (2×2×2)<br>
+                    ↓<br>
+                    Flatten<br>
+                    ↓<br>
+                    Fully Connected<br>
+                    ↓<br>
+                    Output: Ejection fraction, wall motion score
+                </div>
+
+                <h4>3. Recurrent Neural Networks (RNNs/LSTMs)</h4>
+                <ul>
+                    <li>Process frames sequentially</li>
+                    <li>Maintain hidden state across time</li>
+                    <li>Good for long-term temporal dependencies</li>
+                </ul>
+
+                <h4>4. Two-Stream Networks</h4>
+                <ul>
+                    <li>One stream: Spatial features (2D CNN)</li>
+                    <li>Second stream: Motion features (optical flow)</li>
+                    <li>Fuse predictions from both streams</li>
+                </ul>
+
+                <div class="example-box">
+                    <strong>EchoNet-Dynamic Architecture:</strong><br>
+                    Stanford's widely-cited EF prediction model:
+                    <ul>
+                        <li>Input: Apical 4-chamber cine loops</li>
+                        <li>Architecture: ResNet-50 with temporal convolutions</li>
+                        <li>Training: 10,030 echocardiograms</li>
+                        <li>Output: Continuous EF value (0-100%)</li>
+                        <li>Performance: r² = 0.81, MAE = 4.1%</li>
+                        <li>Key insight: Temporal information improved prediction by 18% vs. single-frame</li>
+                    </ul>
+                </div>
+
+                <h3>4.2 Long-Term ECG Monitoring</h3>
+
+                <h4>Challenges:</h4>
+                <ul>
+                    <li>Very long sequences (24-48 hours)</li>
+                    <li>Need to detect rare events (e.g., 10 PVCs in 100,000 beats)</li>
+                    <li>Real-time processing requirements</li>
+                </ul>
+
+                <h4>Architecture Approaches:</h4>
+                <ul>
+                    <li><strong>Sliding window CNN:</strong> Process fixed-length segments</li>
+                    <li><strong>Temporal Convolutional Networks (TCN):</strong> Dilated convolutions for large receptive fields</li>
+                    <li><strong>Bidirectional LSTMs:</strong> Consider past and future context</li>
+                    <li><strong>Attention mechanisms:</strong> Focus on important beats</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>5. Architecture Selection Guide</h2>
+
+                <h3>5.1 Decision Framework</h3>
+                <table>
+                    <tr>
+                        <th>Task Type</th>
+                        <th>Recommended Architecture</th>
+                        <th>Example Application</th>
+                    </tr>
+                    <tr>
+                        <td>2D Image Classification</td>
+                        <td>ResNet-50, EfficientNet-B0</td>
+                        <td>Chest X-ray cardiomegaly detection</td>
+                    </tr>
+                    <tr>
+                        <td>2D Segmentation</td>
+                        <td>U-Net, nnU-Net</td>
+                        <td>Echo LV segmentation</td>
+                    </tr>
+                    <tr>
+                        <td>3D Segmentation</td>
+                        <td>3D U-Net, V-Net, nnU-Net</td>
+                        <td>Cardiac CT chamber segmentation</td>
+                    </tr>
+                    <tr>
+                        <td>Video Classification</td>
+                        <td>3D CNN, Two-Stream</td>
+                        <td>Echo EF estimation</td>
+                    </tr>
+                    <tr>
+                        <td>Time Series (ECG)</td>
+                        <td>1D CNN, LSTM, TCN</td>
+                        <td>Arrhythmia detection</td>
+                    </tr>
+                    <tr>
+                        <td>Multi-Modal</td>
+                        <td>Multi-branch fusion networks</td>
+                        <td>Echo + EHR for HF prediction</td>
+                    </tr>
+                </table>
+
+                <h3>5.2 Practical Considerations</h3>
+
+                <div class="highlight-box">
+                    <strong>Start Simple, Then Increase Complexity</strong><br>
+                    Begin with proven architectures:
+                    <ol>
+                        <li>Try ResNet-50 or EfficientNet-B0 (classification)</li>
+                        <li>Try U-Net or nnU-Net (segmentation)</li>
+                        <li>Only use more complex architectures if baseline is insufficient</li>
+                    </ol>
+                    Don't over-engineer—simple models often work surprisingly well!
+                </div>
+            </div>
+
+            <!-- Expert Quotes -->
+            <div class="section">
+                <h2>Expert Insights</h2>
+                
+                <div class="quote-box">
+                    <div class="quote-text">
+                        "Architecture matters, but don't obsess over it. In my experience, a ResNet-50 with great data beats a cutting-edge transformer with mediocre data 95% of the time. Focus on your data first, then pick a proven architecture."
+                    </div>
+                    <div class="quote-author">
+                        — Jeremy Howard, Co-founder of Fast.ai
+                    </div>
+                </div>
+
+                <div class="quote-box">
+                    <div class="quote-text">
+                        "U-Net's success in medical imaging isn't accidental—it was specifically designed for biomedical image segmentation with limited training data. Its skip connections preserve the fine spatial details that are critical for precise medical diagnosis."
+                    </div>
+                    <div class="quote-author">
+                        — Dr. Olaf Ronneberger, Original Author of U-Net, University of Freiburg
+                    </div>
+                </div>
+
+                <div class="quote-box">
+                    <div class="quote-text">
+                        "For echocardiography analysis, temporal information is everything. A model that looks at single frames misses the motion patterns that expert cardiologists use for diagnosis. 3D CNNs or temporal convolutions aren't optional—they're essential."
+                    </div>
+                    <div class="quote-author">
+                        — Dr. David Ouyang, Cardiologist and AI Researcher at Cedars-Sinai
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resources Section -->
+            <div class="resources-section">
+                <h2 style="color: #003D82; margin-bottom: 20px;">📚 Direct Resources & Links</h2>
+                
+                <div class="resource-category">
+                    <h4>🏗️ Architecture Papers & Implementations</h4>
+                    <a href="https://arxiv.org/abs/1512.03385" class="resource-link" target="_blank">
+                        <strong>ResNet Paper (2015)</strong>
+                        "Deep Residual Learning for Image Recognition" - Original ResNet paper
+                    </a>
+                    <a href="https://arxiv.org/abs/1505.04597" class="resource-link" target="_blank">
+                        <strong>U-Net Paper (2015)</strong>
+                        "U-Net: Convolutional Networks for Biomedical Image Segmentation"
+                    </a>
+                    <a href="https://arxiv.org/abs/1905.11946" class="resource-link" target="_blank">
+                        <strong>EfficientNet Paper (2019)</strong>
+                        "EfficientNet: Rethinking Model Scaling for CNNs"
+                    </a>
+                    <a href="https://arxiv.org/abs/2010.11929" class="resource-link" target="_blank">
+                        <strong>Vision Transformer Paper (2020)</strong>
+                        "An Image is Worth 16x16 Words: Transformers for Image Recognition"
+                    </a>
+                    <a href="https://arxiv.org/abs/1809.10486" class="resource-link" target="_blank">
+                        <strong>nnU-Net Paper (2018)</strong>
+                        "Self-configuring Method for Deep Learning-based Biomedical Image Segmentation"
+                    </a>
+                </div>
+
+                <div class="resource-category">
+                    <h4>💻 Pre-trained Models & Model Zoos</h4>
+                    <a href="https://pytorch.org/vision/stable/models.html" class="resource-link" target="_blank">
+                        <strong>PyTorch Torchvision Models</strong>
+                        Pre-trained ResNet, DenseNet, EfficientNet implementations
+                    </a>
+                    <a href="https://www.tensorflow.org/api_docs/python/tf/keras/applications" class="resource-link" target="_blank">
+                        <strong>TensorFlow Keras Applications</strong>
+                        Pre-trained models for TensorFlow/Keras
+                    </a>
+                    <a href="https://github.com/qubvel/segmentation_models.pytorch" class="resource-link" target="_blank">
+                        <strong>Segmentation Models PyTorch</strong>
+                        U-Net, U-Net++, FPN, and other segmentation architectures
+                    </a>
+                    <a href="https://modelzoo.co/" class="resource-link" target="_blank">
+                        <strong>Model Zoo</strong>
+                        Discover and download pre-trained models
+                    </a>
+                </div>
+
+                <div class="resource-category">
+                    <h4>🎓 Tutorials & Courses</h4>
+                    <a href="https://www.coursera.org/learn/convolutional-neural-networks" class="resource-link" target="_blank">
+                        <strong>CNN Course by Andrew Ng (Coursera)</strong>
+                        Comprehensive introduction to CNN architectures
+                    </a>
+                    <a href="https://cs231n.stanford.edu/" class="resource-link" target="_blank">
+                        <strong>Stanford CS231n</strong>
+                        Convolutional Neural Networks for Visual Recognition
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=vT1JzLTH4G4" class="resource-link" target="_blank">
+                        <strong>Stanford Lecture: CNNs for Medical Imaging</strong>
+                        Serena Yeung's lecture on medical imaging architectures
+                    </a>
+                </div>
+
+                <div class="resource-category">
+                    <h4>🛠️ Implementation Tools & Libraries</h4>
+                    <a href="https://github.com/MIC-DKFZ/nnUNet" class="resource-link" target="_blank">
+                        <strong>nnU-Net GitHub Repository</strong>
+                        Self-configuring segmentation framework
+                    </a>
+                    <a href="https://monai.io/" class="resource-link" target="_blank">
+                        <strong>MONAI (Medical Open Network for AI)</strong>
+                        PyTorch-based framework for medical imaging
+                    </a>
+                    <a href="https://github.com/facebookresearch/detectron2" class="resource-link" target="_blank">
+                        <strong>Detectron2</strong>
+                        Facebook's object detection and segmentation platform
+                    </a>
+                    <a href="https://www.tensorflow.org/api_docs/python/tf/keras/Model" class="resource-link" target="_blank">
+                        <strong>TensorFlow Model API</strong>
+                        Build custom architectures in TensorFlow
+                    </a>
+                </div>
+
+                <div class="resource-category">
+                    <h4>📊 Architecture Comparison & Benchmarks</h4>
+                    <a href="https://paperswithcode.com/sota/image-classification-on-imagenet" class="resource-link" target="_blank">
+                        <strong>Papers With Code: ImageNet Benchmarks</strong>
+                        Compare architectures on standard benchmarks
+                    </a>
+                    <a href="https://benchmarks.ai/" class="resource-link" target="_blank">
+                        <strong>AI Benchmarks</strong>
+                        Performance comparisons across architectures
+                    </a>
+                    <a href="https://github.com/rwightman/pytorch-image-models" class="resource-link" target="_blank">
+                        <strong>PyTorch Image Models (timm)</strong>
+                        Collection of state-of-the-art image models
+                    </a>
+                </div>
+
+                <div class="resource-category">
+                    <h4>🏥 Medical Imaging Specific</h4>
+                    <a href="https://grand-challenge.org/" class="resource-link" target="_blank">
+                        <strong>Grand Challenge</strong>
+                        Medical imaging challenges with winning architectures
+                    </a>
+                    <a href="https://github.com/Project-MONAI/tutorials" class="resource-link" target="_blank">
+                        <strong>MONAI Tutorials</strong>
+                        Medical imaging architecture tutorials
+                    </a>
+                    <a href="https://www.nature.com/articles/s41746-020-00376-2" class="resource-link" target="_blank">
+                        <strong>"CNN Architectures for Medical Image Analysis"</strong>
+                        Comprehensive review paper (npj Digital Medicine)
+                    </a>
+                </div>
+
+                <div class="resource-category">
+                    <h4>📱 Efficient & Mobile Models</h4>
+                    <a href="https://github.com/tensorflow/models/tree/master/research/slim/nets/mobilenet" class="resource-link" target="_blank">
+                        <strong>MobileNet</strong>
+                        Efficient models for mobile/edge deployment
+                    </a>
+                    <a href="https://pytorch.org/hub/pytorch_vision_mobilenet_v2/" class="resource-link" target="_blank">
+                        <strong>MobileNetV2 (PyTorch Hub)</strong>
+                        Lightweight architecture for resource-constrained settings
+                    </a>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Summary and Key Takeaways</h2>
+                <ul>
+                    <li><strong>Architecture choice matters</strong> but data quality matters more</li>
+                    <li><strong>ResNet</strong> is the go-to for image classification tasks</li>
+                    <li><strong>U-Net</strong> dominates medical image segmentation</li>
+                    <li><strong>3D CNNs</strong> capture spatial-temporal patterns in videos</li>
+                    <li><strong>Start with proven architectures</strong>, don't reinvent the wheel</li>
+                    <li><strong>Consider computational constraints</strong> for clinical deployment</li>
+                    <li><strong>Transfer learning</strong> (next lecture) often more important than architecture choice</li>
+                </ul>
+            </div>
+
+            <div class="nav-buttons">
+                <a href="https://mod3-index.vercel.app/" class="btn">← Back to Module Index</a>
+                <a href="https://mod3-lecture14.vercel.app/" class="btn">Next Lecture: Transfer Learning →</a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>CAILP Module 3: AI Technology Deep Dive & Data Science</p>
+            <p>Lecture 1.3: Model Architectures for Medical Imaging</p>
+        </div>
+    </div>
+</body>
+</html>
